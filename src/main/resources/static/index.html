@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Executor</title>
+</head>
+<body style="font-family: sans-serif; margin: 20px;">
+
+    <h2>TRUY VẤN SQL</h2>
+    
+    <textarea id="sqlInput" rows="6" style="width: 100%; max-width: 800px; padding: 10px; font-family: monospace; font-size: 15px;">SELECT * FROM SanPham</textarea>
+    <br>
+    
+    <button onclick="executeSQL()" style="background-color: #007bff; color: white; border: none; padding: 10px 20px; font-size: 16px; margin-top: 10px; cursor: pointer;">Execute</button>
+
+    <div id="resultArea" style="margin-top: 20px;"></div>
+
+    <script>
+        async function executeSQL() {
+            const sqlQuery = document.getElementById('sqlInput').value; 
+            const resultArea = document.getElementById('resultArea'); 
+            
+            resultArea.innerHTML = '<i>Đang xử lý...</i>';
+
+            try {
+                const response = await fetch('/api/sql/execute', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: sqlQuery })
+                });
+
+                const data = await response.json();
+
+                // Nếu Backend báo lỗi
+                if (!response.ok) {
+                    resultArea.innerHTML = `<p style="color: red; font-weight: bold;">Lỗi thực thi SQL: ${data.error}</p>`;
+                    return;
+                }
+
+                // Nếu truy vấn thành công nhưng bảng trống
+                if (data.length === 0) {
+                    resultArea.innerHTML = '<p>Truy vấn thành công nhưng không có dữ liệu (0 rows).</p>';
+                    return;
+                }
+
+                // BẮT ĐẦU VẼ BẢNG
+                const columns = Object.keys(data[0]); 
+                
+                let tableHTML = '<table border="1" style="border-collapse: collapse; width: 100%; max-width: 800px; margin-top: 15px;">';
+                
+                // Vẽ hàng tiêu đề
+                tableHTML += '<tr style="background-color: #f2f2f2;">';
+                columns.forEach(col => {
+                    tableHTML += `<th style="padding: 10px; text-align: left;">${col}</th>`;
+                });
+                tableHTML += '</tr>';
+
+                // Vẽ các hàng dữ liệu
+                data.forEach(row => {
+                    tableHTML += '<tr>';
+                    columns.forEach(col => {
+                        let cellValue = row[col] !== null ? row[col] : 'null';
+                        tableHTML += `<td style="padding: 10px;">${cellValue}</td>`;
+                    });
+                    tableHTML += '</tr>';
+                });
+                
+                tableHTML += '</table>';
+                
+                // Xuất bảng ra màn hình
+                resultArea.innerHTML = tableHTML;
+
+            } catch (error) {
+                resultArea.innerHTML = `<p style="color: red; font-weight: bold;">Lỗi kết nối đến server Spring Boot!</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
