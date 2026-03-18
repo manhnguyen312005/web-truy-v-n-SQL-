@@ -4,7 +4,7 @@
 
 1. Clone dự án
 ```
-git clone https://github.com/manhnguyen312005/web-truy-v-n-SQL-.git
+git clone --branch update-html https://github.com/manhnguyen312005/web-truy-v-n-SQL-.git
 cd web-truy-v-n-SQL-
 ```
 
